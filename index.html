@@ -1173,9 +1173,12 @@ hr.dv { border: none; border-top: 1px solid rgba(0,0,0,0.06); margin: 16px 0; }
    라디오 그룹 — A안 추가 스타일
 ════════════════════════════════ */
 .radio-group-wrap {
-  margin-top: 14px;    
+  margin-top: 14px;
   margin-bottom: 10px;
 }
+/* 택1 라디오 카드들의 내부 그리드 — 바깥 카드 그리드(.sg/.sg2)의 다단화와
+   별개로 항상 선택지 개수에 맞춰 가로로 나열(모바일: 1열 유지) */
+.radio-grid { grid-template-columns: 1fr !important; }
 .radio-group-label {
   font-size: 14px; font-weight: 700;
   color: var(--tx-secondary);
@@ -1306,6 +1309,87 @@ hr.dv { border: none; border-top: 1px solid rgba(0,0,0,0.06); margin: 16px 0; }
 
 /* .evs-cond-sc.on 등 상세 규칙은 EV 보조금 패널 전용 <style>(뒤쪽)에서 한 번만 정의합니다 */
 
+/* ════════════════════════════════
+   PC 반응형 (1024px 이상) — 모바일 레이아웃/로직은 그대로 두고
+   데스크톱에서만 사이드바 상시노출 + 중앙 정렬 + 2단 그리드로 보완
+════════════════════════════════ */
+@media (min-width: 1024px) {
+  /* 헤더(.hero)는 화면 최상단에 고정(position:fixed)되어 스크롤해도 항상 보이고,
+     사이드바 영역까지 포함한 화면 전체 폭을 차지한다. 그 아래부터 좌측 사이드바
+     (메뉴, 세로 스크롤)와 우측 메인(정보, 세로 스크롤)이 각자 독립적으로 스크롤된다.
+     --hero-h는 JS(아래 groupAccordionsForDesktop 호출부 근처)에서 .hero의 실제
+     렌더링 높이를 측정해 설정한다(폰트 크기 변경 등으로 높이가 달라져도 자동 반영). */
+  .hero {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 600;
+    padding: 14px 24px 12px;
+  }
+  body { padding-top: var(--hero-h, 0px); }
+
+  .sidebar {
+    left: 0 !important;
+    top: var(--hero-h, 0px);
+    width: 320px;
+    height: calc(100vh - var(--hero-h, 0px)) !important;
+    transition: none;
+    box-shadow: none;
+    border-right: 1px solid rgba(0,0,0,0.06);
+  }
+  .sidebar-close-row { display: none; }
+  .sidebar-overlay { display: none !important; }
+
+  .main {
+    margin-left: 320px;
+    max-width: 1600px;
+    padding: 24px 32px 40px;
+  }
+
+  .hero-title { font-size: 21px; margin-bottom: 4px; }
+  .hero-br-mobile { display: none; }
+  .hero-sub { font-size: 12.5px; }
+  .hero-contact-row { margin-top: 6px; }
+
+  #bottom-nav { display: none; }
+  #discount-bar {
+    left: 320px;
+    bottom: 0;
+  }
+  /* showCar()가 패널 전환마다 body.style.paddingBottom을 인라인으로 다시 계산해 덮어쓰므로
+     (PC 분기는 showCar() 내부에 추가함), 이 값은 showCar 호출 전 초기 로드 시점의 기본값 역할만 함 */
+  body { padding-bottom: 20px; }
+
+  /* 일반 판매조건 카드(.sg/.sg2)와 택1 라디오 그룹 내부(.radio-grid)의 칸 폭을
+     전부 동일하게 통일한다 — 기준은 선택지가 가장 많은 현장렌트사(4개: 1대/2~3대/
+     4~5대/6대이상). 이렇게 해야 패널 안에서 일반 카드와 라디오 카드가 뒤섞여도
+     카드 1개당 크기가 항상 같아 보인다(예전엔 일반 카드 3열 vs 라디오 4열로 서로 달랐음). */
+  .sg, .sg2, .pg {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  /* 트레이드인·전시차·세이브오토 등 "택1 라디오 그룹"(및 그 아래 붙는 class 없는 안내문구 div)은
+     바깥 4열 그리드의 한 칸이 아니라 전체 폭(한 행 전체)을 차지해야 선택지가 좁게 깨지지 않음 */
+  .sg > .radio-group-wrap, .sg2 > .radio-group-wrap,
+  .sg > .radio-group-wrap + div:not([class]), .sg2 > .radio-group-wrap + div:not([class]) {
+    grid-column: 1 / -1;
+  }
+  /* 라디오 그룹 내부 선택지도 같은 4열 기준으로, 왼쪽부터 채우고 남는 칸은 비워둔다 */
+  .radio-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    justify-content: start;
+  }
+
+  /* 아코디언 3단 그리드 — groupAccordionsForDesktop()이 감싸는 래퍼 */
+  .acc-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    align-items: start;
+    margin-bottom: 10px;
+  }
+  .acc-grid > .accordion-wrap { margin-bottom: 0; }
+  .acc-grid > .acc-grid-spacer { display: none; }
+}
+
 </style>
 </head>
 <body>
@@ -1335,7 +1419,7 @@ hr.dv { border: none; border-top: 1px solid rgba(0,0,0,0.06); margin: 16px 0; }
 
   <!-- 히어로 — 본문 .hero와 동일 구조 -->
   <div class="hero" style="width:100%;position:relative;z-index:1;">
-    <h1 class="hero-title">26년 12월 <br>현대자동차 경남지역본부<br><span class="ac">Sales All-in-One</span></h1>
+    <h1 class="hero-title">26년 12월 <br class="hero-br-mobile">현대자동차 경남지역본부<br><span class="ac">Sales All-in-One</span></h1>
     <p class="hero-sub">차종별 판매조건·납기·판매팁·금융 프로모션·트레이드인을 한번에!</p>
     <div class="hero-contact-row">
       <span class="contact-badge">
@@ -1519,8 +1603,8 @@ function ldTogglePw() {
 <!-- 오버레이 -->
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
 
-<div class="hero">
-  <h1 class="hero-title">26년 12월 <br>현대자동차 경남지역본부<br><span class="ac">Sales All-in-One</span></h1>
+<div class="hero" id="app-hero">
+  <h1 class="hero-title">26년 12월 <br class="hero-br-mobile">현대자동차 경남지역본부<br><span class="ac">Sales All-in-One</span></h1>
   <p class="hero-sub">차종별 판매조건·납기·판매팁·금융 프로모션·트레이드인을 한번에!</p>
   <div class="hero-contact-row">
     <span class="contact-badge">
@@ -1743,9 +1827,15 @@ function showCar(id,name,opts){
 
   /* 할인바 표시/숨김 */
   const isNoBar = id==='summary' || id==='tradein' || id==='evsubsidy' || id==='evbenefit' || id==='finagent' || id==='bluemembers';
-  document.body.style.paddingBottom = isNoBar
-    ? 'calc(76px + max(10px, env(safe-area-inset-bottom, 0px)))'
-    : 'calc(196px + max(10px, env(safe-area-inset-bottom, 0px)))';
+  const isDesktop = window.matchMedia && window.matchMedia('(min-width: 1024px)').matches;
+  if (isDesktop) {
+    /* PC: 바텀내비가 숨겨져 있으므로 할인바 높이만큼만 여백 확보 */
+    document.body.style.paddingBottom = isNoBar ? '20px' : '96px';
+  } else {
+    document.body.style.paddingBottom = isNoBar
+      ? 'calc(76px + max(10px, env(safe-area-inset-bottom, 0px)))'
+      : 'calc(196px + max(10px, env(safe-area-inset-bottom, 0px)))';
+  }
   const dbar=document.getElementById('discount-bar');
   dbar.style.display = isNoBar ? 'none' : '';
 
@@ -2054,9 +2144,12 @@ function makeCardRadio(type, lbl, valHtml, radioGroup, flag, overrideAmount) {
 }
 
 function radioGroup(label, gridClass, cards) {
+  /* gridClass("sg"/"sg2")는 바깥 카드 그리드와 같은 이름이지만, 이 내부 그리드는
+     "택1 선택지들"이므로 radio-grid를 함께 부여해 바깥 그리드의 PC 다단화(2~3열)
+     규칙이 중첩 적용되지 않게 분리한다(.radio-grid는 항상 가로 flex로 별도 처리). */
   return '<div class="radio-group-wrap">'
     +'<div class="radio-group-label">'+label+'</div>'
-    +'<div class="'+gridClass+'">'+cards+'</div>'
+    +'<div class="'+gridClass+' radio-grid">'+cards+'</div>'
     +'</div>';
 }
 
@@ -2314,7 +2407,7 @@ function tblJ5(g,label36,label48){
   </tbody></table>`)}
   <div class="pbox"><h4>조건</h4><ul>
     <li>24/36/48개월 차량반납 유예형 저금리 (일반 - J5)</li>
-    <li>※ HEV 포함 · 제네시스 전동화/N/스타리아EV/더 뉴 그랜저 제외</li>
+    <li>※ HEV 포함 · 제네시스 전동화/N/스타리아EV 제외</li>
   </ul></div>
   </div></div>`;
 }
@@ -2376,7 +2469,7 @@ function tblJ5(g, label36, label48){        /* ← tblJ5가 별도로 완전하�
   </tbody></table>`)}
   <div class="pbox"><h4>조건</h4><ul>
     <li>24/36/48개월 차량반납 유예형 저금리 (일반 - J5)</li>
-    <li>※ HEV 포함 · 제네시스 전동화/N/스타리아EV/더 뉴 그랜저 제외</li>
+    <li>※ HEV 포함 · 제네시스 전동화/N/스타리아EV 제외</li>
   </ul></div>
   </div></div>`;
 }
@@ -2900,8 +2993,8 @@ const BIRTH_SANTAFE=[
   {label:'25년 12월 이전 ~ 26년 10월 생산', amount:100, flag:''},
 ];
 const BIRTH_PALISADE=[
-  {label:'런칭모델(구형) 생산분', amount:200, flag:''},
-  {label:'10월 생산분 (27MY)',   amount:100, flag:''},
+  {label:'런칭모델(구형) 7~9월 생산분', amount:200, flag:''},
+  {label:'27MY 7~11월 생산분 (하이루프 제외)',   amount:100, flag:''},
 ];
 const BIRTH_STARIA=[
 ];
@@ -15927,7 +16020,6 @@ PANELS.summary=`
         <ul>
           <li><strong>27년부터 하이브리드 모델 고객 구매부담 약 106만원 증가</strong></li>
           <li style="color:#C62828;">※ 개소세 70만원 + 교육세 21만원 + 부가세 6만원 + 취득세 6만원 (106만원)</li>
-          <li>EV to 내연기관 전환출고 혜택, 하이브리드 트레이드인 조건 등 활용 — <strong>하이브리드 가망 고객 금년 출고 유도</strong></li>
         </ul>
       </div>
     </div>
@@ -16264,7 +16356,7 @@ PANELS.summary=`
   <div class="accordion-body" style="border-radius:0 0 var(--r-xl) var(--r-xl);">
     <div style="line-height:2.0;font-size: 14.5px;">
       <strong style="color:var(--hyundai-blue-mid);">[신규] 그랜저·싼타페·포터 60개월 무이자 할부</strong><br> - 그랜저(구형/더 뉴 그랜저 모두, 하이브리드 포함) · 싼타페(하이브리드 포함) · 포터LPDi(역대 최초) · 모빌리티(JM/JB) 36/48/60M 전구간 무이자 · 최소 선수율 20~30% 이상 납입必<br>
-      <strong style="color:var(--hyundai-blue-mid);">[신규] G80 리미티드 오퍼 프로모션 (12월 한정)</strong><br> - 차량반납유예형 할부 60개월 <strong>3.7%</strong>(유예율60%) 월26만원~ · 리스·렌트는 제네시스 파이낸스 대비 <strong>추가 10%</strong> 할인 · 2.5T 한정(Black 가능)<br>
+      <strong style="color:var(--hyundai-blue-mid);">[신규] G80 리미티드 오퍼 프로모션 (12월 한정)</strong><br> - 차량반납유예형 할부 60개월 <strong>3.7%</strong>(유예율60%) 월26만원~ · 2.5T 한정(Black 가능) / 리스·렌트는 제네시스 파이낸스 대비 <strong>추가 10%</strong> 할인 · 2.5T·3.5T 가능(Black 제외)<br>
       <strong style="color:var(--hyundai-blue-mid);">[신규] 제네시스 GV90 출시 · THE 90 전용 파이낸스 공개</strong><br> - 스탠다드(7인/6인)·네오룬(6인/4인) 트림별 리스·렌트 월납입금표 공개 · 배터리 라이프케어2.0, G-EXCHANGE, 전용 서비스 5종 제공 · 트레이드인·비포서비스·12월 서프라이즈 타겟 적용 제외<br>
       <strong style="color:var(--hyundai-blue-mid);">[신규] 12월 서프라이즈 타겟</strong><br> - 승용/RV/소형상용 대상 <strong>10만원 D/C</strong> · 디 올 뉴 투싼·GV90·캐스퍼·상용·영업용 제외 · 기간 12/1~12/31<br>
       <strong style="color:var(--hyundai-blue-mid);">[신규] 전시차 조건</strong><br> - 현대 ICE/HEV/EV/수소 및 제네시스 전차종(GV90 제외 없이 전부) <strong>20만~100만원</strong> · 전월 말일 이전 입고분 限<br>
@@ -16272,7 +16364,7 @@ PANELS.summary=`
       <strong style="color:#1A7035;">[강화] 현대 EV 렌트·리스 프로모션</strong><br> - 아이오닉5·6·9, 코나 일렉트릭 · 당사7%+현대캐피탈7%(아이오닉9는 4%) = 최대 14% 할인 · 지자체별 월납입금 상이 · <strong>'26.12/31 이전 출고 한정</strong><br>
       <strong style="color:#1A7035;">[연장] 제네시스 생산월 조건</strong><br> - G80·GV70 ICE 생산월 할인(5%/3%) 적용 기준 8월→<strong>9월 이전 생산분</strong>으로 1개월 연장<br>
       <strong style="color:#1A7035;">[연장] 하이브리드 트레이드-인</strong><br> - 그랜저(신형)·싼타페·팰리세이드·스타리아 <strong>하이브리드 한정</strong> 100만/50만 12월도 동일 적용 (ICE는 50만/30만 동일)<br>
-      <strong style="color:#1A7035;">[확대] 트레이드인 더드림쿠폰</strong><br> - 전차종 <strong>50만원으로 통일</strong>(기존 30만/50만 이원화 해소) · G80(RG3) 신규 대상 추가<br>
+      <strong style="color:#1A7035;">[상향] 현대 내연기관 더드림쿠폰</strong><br> - 기존 30만원 → <strong>50만원</strong>으로 상향 · 대상: 아이오닉5·6, G80(RG3), 캐스퍼, 아반떼(CN7), 쏘나타(DN8), 투싼(NX4), 코나(OS,SX2) 매각 고객 한정 (2~6년/1~12만km, N·마그마 제외, 1인 1대)<br>
       <strong style="color:var(--tx-muted);">[유지] 디 올 뉴 아반떼 퍼스트 무브 플랜</strong><br> - 36개월 차량반납유예형 할부 2.8%, 유예율70%, 월14만원대 (변동 없음)<br>
       <strong style="color:var(--tx-muted);">[유지] K-세일페스타(KSF) 특별조건</strong><br> - 디 올 뉴 아반떼(인기사양 무상장착 100만 상당)·더 뉴 그랜저(무상장착 140만 상당)·싼타페(KSF 100만 or 60M무이자 택1)·G80(200만)·GV70(200만) 12월도 동일 적용<br>
       <strong style="color:var(--tx-muted);">[유지] 한국항공우주산업/한국항공서비스 임직원 특별 D/C</strong><br> - 현대 30만/제네시스 50만 · 경남 한정 · 7/1~12/31 출고 · 선착순 조기마감 (변동 없음)<br>
@@ -16305,8 +16397,8 @@ PANELS.summary=`
   </button>
   <div class="accordion-body" style="border-radius:0 0 var(--r-xl) var(--r-xl);">
     <strong>대상 차종:</strong> 2026 그랜저·더 뉴 그랜저(하이브리드 포함)·싼타페(하이브리드 포함)·포터LPDi <small>(포터는 역대 최초 60개월 무이자)</small><br>
-    <strong>혜택:</strong> 모빌리티(JM/JB) 36/48/60개월 <span class="hl">전구간 무이자</span><br>
-    <strong>대상 고객:</strong> 개인(AA1)·개인사업자(BA1) · 법인(CA1)은 <span class="hl">1% 초저금리</span><br>
+    <strong>혜택:</strong> 모빌리티 할부(JM) 36/48/60개월 <span class="hl">전구간 무이자</span> · 일반 할부(JB) <span class="hl">1% 초저금리</span><br>
+    <strong>대상 고객:</strong> 개인(AA1)·개인사업자(BA1)은 무이자 · 법인(CA1)은 <span class="hl">1% 초저금리</span> <small>(싼타페는 모빌리티 할부 한정 적용, 법인 이용 불가)</small><br>
     <small style="color:var(--tx-muted);">※ 최소 선수율 그랜저/싼타페 20%, 포터 30% 이상 납입必 · 무이자 이용 시 무이자 타겟 조건 입력必 · KSF 등 일부 혜택과 중복 적용 불가</small>
   </div>
 </div>
@@ -16653,7 +16745,7 @@ PANELS.summary=`
     <strong>핵심:</strong> 당사 7% + 현대캐피탈 7% = 최대 <span style="color:var(--hyundai-azure);font-weight:800;">14% 할인</span> (아이오닉9는 4%)<br>
     <div style="margin-top:7px;padding-top:7px;border-top:1px solid rgba(0,180,147,0.15);font-size: 13.5px;line-height:1.8;">
       <strong>60개월·2만km/년 기준 월납입금(이용자명의리스)</strong><br>
-      · 아이오닉9 <strong>88만원대~</strong> · 아이오닉5 <strong>48만원대~</strong> · 아이오닉6 <strong>50만원대~</strong> · 코나EV <strong>47만원대~</strong><br>
+      · 아이오닉9 <strong>80만원대~</strong> · 아이오닉5 <strong>40만원대~</strong> · 아이오닉6 <strong>50만원대~</strong> · 코나EV <strong>40만원대~</strong><br>
       <small style="color:var(--tx-muted);">※ 지자체별 보조금에 따라 월납입금 상이 · <strong style="color:var(--accent-warn);">'26.12/31 이전 출고 한정</strong> · 재구매 고객 중도상환 수수료 면제(할부 만기3개월/렌트리스 만기5개월 이내) · 타겟코드 입력必</small>
     </div>
   </div>
@@ -16681,7 +16773,7 @@ PANELS.summary=`
       <small>(8월 이후 생산분 조건 없음) · 60개월 무이자(JM/JB)와 택1</small>
     </div>
     <div style="padding:5px 0 6px;border-bottom:1px solid rgba(0,119,182,0.12);">
-      <strong style="color:#0077B6;">더 뉴 그랜저(신형)</strong> — <span style="color:#C62828;">ICE 생산월 조건 없음</span> / <strong>HEV 한정</strong> 25년 12월 이전~26년 10월 생산 전구간
+      <strong style="color:#0077B6;">더 뉴 그랜저(신형)</strong> — <span style="color:#C62828;">ICE 생산월 조건 없음</span> / <strong>HEV 한정</strong> 25년 12월 이전~26년 11월 생산 전구간
       <span style="color:#C05000;font-weight:800;">100만원</span>
       <small>· 60개월 무이자(JM/JB)와 택1</small>
     </div>
@@ -16694,9 +16786,9 @@ PANELS.summary=`
       <small>(ICE/HEV, 11월 이후 생산분 조건 없음) · 60개월 무이자(JM)와 택1</small>
     </div>
     <div style="padding:5px 0 6px;border-bottom:1px solid rgba(0,119,182,0.12);">
-      <strong style="color:#0077B6;">팰리세이드</strong> — 런칭모델(구형) 생산분
+      <strong style="color:#0077B6;">팰리세이드</strong> — 런칭모델(구형) 7~9월 생산분
       <span style="color:#C05000;font-weight:800;">200만</span>
-      · 10월 생산분(27MY)
+      · 27MY 7~11월 생산분(하이루프 제외)
       <span style="color:#C05000;font-weight:800;">100만원</span>
       <small>(ICE/HEV)</small>
     </div>
@@ -16992,7 +17084,7 @@ PANELS.summary=`
     </tr>
   <tr>
     <td class="slb2">그랜저 가솔린/LPi</td>
-    <td class="delivery-cell">즉시<br><small style="font-weight:500;">LPi 장애사양(왼손왼발/왼손오른발/양발장애) 선택 시 1개월 추가</small></td>
+    <td class="delivery-cell">즉시</td>
     <td style="font-size: 14.5px;color:var(--tx-secondary);text-align:center;font-weight:600;">K8 4~5주 <small style="font-weight:500;">(시그니처블랙 매월 1주차 생산)</small></td>
     </tr>
   <tr>
@@ -17952,7 +18044,7 @@ const tradeinNoticeHtml = `
         <h4 style="display:flex;align-items:center;gap:7px;">12월 주요 변경 체크사항</h4>
         <ul>
           <li><strong>[신규] GV90 트레이드인 적용 불가</strong> — 혜택 제외 신차 목록에 GV90 추가 (캐스퍼·디올뉴투싼(NX5)·GV80 HEV·스타리아EV·중대형상용은 계속 제외)</li>
-          <li><strong>[확대] 더드림쿠폰 전차종 50만원 통일</strong> — 기존 30만/50만 이원화 해소, 전차종 동일 50만원 적용</li>
+          <li><strong>[확대] 더드림쿠폰 50만원 상향</strong> — 아이오닉5·6, G80(RG3), 캐스퍼·아반떼(CN7)·쏘나타(DN8)·코나(OS,SX2)·투싼(NX4) 매각 한정, 기존 30만/50만 이원화 해소</li>
           <li><strong>[연장] HEV 중점차종 트레이드인</strong> — 그랜저·싼타페·팰리세이드·스타리아 HEV 구매 시 당사보유 100만 / 타브랜드보유 50만 / 노후차 20만 (12월도 동일 연장)</li>
           <li><strong>[유지] 중고차 선탁송 시 신차 출고 기한</strong> — 전자서명 후 30일 이내</li>
         </ul>
@@ -17969,7 +18061,7 @@ const tradeinNoticeHtml = `
       onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('open');">
       <span style="display:flex;align-items:center;gap:8px;flex:1;">
         <span style="background:#FFF5F5;color:#C62828;font-size: 9px;font-weight:800;padding:2px 7px;border-radius: var(--r-sm);white-space:nowrap;flex-shrink:0;">12월 변경</span>
-        <span>더드림쿠폰 — 전차종 50만원 통일</span>
+        <span>더드림쿠폰 — 대상차종 50만원 통일</span>
       </span>
       <span class="acc-arrow">▼</span>
     </button>
@@ -17978,7 +18070,7 @@ const tradeinNoticeHtml = `
         <h4 style="display:flex;align-items:center;gap:7px;">12월 더드림쿠폰 운영안</h4>
         <ul>
           <li>연식·주행거리 기준 — 출고일 기준 <strong>연식 2~6년 / 주행거리 1만~12만km 이내</strong></li>
-          <li><strong>[확대] 전차종 쿠폰 50만원으로 통일</strong> — 기존 캐스퍼·아반떼(CN7)·쏘나타(DN8)·코나·투싼(NX4) 30만원 → <strong>50만원 상향</strong></li>
+          <li><strong>[확대] 대상차종 쿠폰 50만원으로 통일</strong> — 기존 캐스퍼·아반떼(CN7)·쏘나타(DN8)·코나(OS,SX2)·투싼(NX4) 30만원 → <strong>50만원 상향</strong></li>
           <li>사고차·N·마그마·상품화 과다/흡연차량 등 직매집 불가 차량 제외 · 타 쿠폰과 중복 적용 불가, 인당 1대만 적용 가능</li>
           <li>최종견적발송 시점에 쿠폰 발급, 견적수락 시 기존 견적에 자동 적용</li>
         </ul>
@@ -18606,7 +18698,7 @@ ${saleSectionV2([
 /* ── 디 올 뉴 아반떼 (CN8) ── */
 PANELS.newavante=(()=>{
   return hdr('linear-gradient(135deg,#1565C0,#1E88E5)','','디 올 뉴 아반떼','KSF 인기사양 무상장착 100만 상당 / 퍼스트 무브 플랜 2.8%·유예율70%',['ICE','HEV'])
-  +delivBox('가솔린(장애사양포함) 1.5개월, HEV 2개월', null)
+  +delivBox('가솔린(장애사양포함)/HEV 3주', null)
   +`<div class="wbox" style="background:#FFF5F5;border-color:var(--accent-warn);color:#C62828;">
       <strong>[중요] 26년 주요 신차(아반떼, 투싼 등) 관련 안내사항</strong><br>
       · 스마트키 보조키 1개만 지급 (아반떼 이후 현대 전차종 모델이어 시점부터 1개씩 지급 예정, 제네시스는 확인 중)<br>
@@ -18651,7 +18743,7 @@ PANELS.newavante=(()=>{
 /* ── 쏘나타 ── */
 PANELS.sonata=(()=>{
   return hdr('linear-gradient(135deg,#1565C0,#1E88E5)','','쏘나타','전용카드 50만',['ICE','HEV'])
-  +delivBox('ICE/HEV/N라인 1개월', 'K5 4~5주')
+  +delivBox('가솔린/LPi(N라인 포함) 3주, HEV 1개월', 'K5 4~5주')
   +delivBox('DT23 (쏘나타 택시) 1개월', null)
   +tipBox('쏘나타 핵심 전략', [
   '전용카드 프로모션 <strong>50만원</strong>(할인25만+캐시백25만) — 하이브리드 포함, 영업용·EV 제외',
@@ -18685,10 +18777,10 @@ PANELS.sonata=(()=>{
 
 /* ── 그랜저 ── */
 PANELS.grandeur=(()=>{
-  return hdr('linear-gradient(135deg,#1565C0,#1E88E5)','','그랜저','ICE / HEV · <strong>60개월 무이자</strong> OR 생산월 최대450만',['ICE','HEV'])
-  +delivBox('ICE 즉시, HEV 1개월', 'K8 4~5주, K9 2개월')
+  return hdr('linear-gradient(135deg,#1565C0,#1E88E5)','','그랜저','ICE / HEV · <strong>60개월 무이자</strong> + 생산월 최대450만',['ICE','HEV'])
+  +delivBox('ICE/HEV 즉시', 'K8 4~5주, K9 잔여 생산계획/재고分 대응 가능')
   +tipBox('그랜저 핵심 전략', [
-  '<strong>12월 신규!</strong> 60개월 무이자(JM/JB) OR 생산월 조건(최대 450만) 중 택1 · 법인(CA1) 1% 초저금리',
+  '<strong>12월 신규!</strong> 60개월 무이자(JM/JB) + 생산월 조건(최대 450만) 중복 적용 가능 · 법인(CA1) 1% 초저금리',
   '상생파트너 특별조건 <strong>30만원</strong>',
   '생산월 조건: <strong>2.5가솔린/HEV 300만 / 3.5가솔린 450만</strong> (7월 이전 생산분, 8월부 조건 없음)',
   '생산월(최대 450만)+전시차조건(30만)+트레이드인(50만)+세이브오토(50만)+굿프렌드(15만) → 최대 <strong>595만원</strong>',
@@ -18696,7 +18788,7 @@ PANELS.grandeur=(()=>{
 ])
   +'<hr class="dv">'
   +saleSectionV2([
-    ['60개월 무이자 할부','<span class="hl">전구간 무이자</span><br><small>모빌리티(JM)·법인(JB) · 생산월 조건과 중복 불가 · 최소 선수율 20% 이상 납입必</small>','new',0],
+    ['60개월 무이자 할부','<span class="hl">전구간 무이자</span><br><small>개인/개인사업자(AA1,BA1) 무이자 · 법인(CA1)은 1% 초저금리 · 모빌리티 할부(JM적용)/일반 할부(JB적용) · 생산월 조건과 중복 적용 가능 · 최소 선수율 20% 이상 납입必</small>','new',0],
     ['상생파트너 특별조건','<span class="hl">30만원</span><br><small>1차 산업종사자(농축수임광업) 또는 영업용 운전자 (AA1,BA1)</small>','',30],
     birthMonthRadio('grandeur', BIRTH_GRANDEUR),
     ['비포 서비스 애프터 세일즈','<span class="hl">20만원</span><br><small>비포서비스 점검 후 3개월 뒤 말일까지 신차 구매 시</small>','',20],
@@ -18710,7 +18802,7 @@ PANELS.grandeur=(()=>{
   ])
   +'<hr class="dv">'
   +promoSection([
-    [true,'그랜저 무이자 프로모션(JM/JB)','모빌리티(JM) 36/48/60M <strong>전구간 무이자</strong><br>법인(JB) 36/48/60M <strong>1.0%</strong><br><small>최소 선수율 20% 이상 납입必 · 생산월 조건과 중복 불가</small>'],
+    [true,'그랜저 무이자 프로모션(JM/JB)','모빌리티 할부(JM) 개인/개인사업자(AA1,BA1) 36/48/60M <strong>전구간 무이자</strong><br>일반 할부(JB) 법인(CA1) 36/48/60M <strong>1.0%</strong><br><small>최소 선수율 20% 이상 납입必 · 생산월 조건과 중복 적용 가능</small>'],
     [false,'임직원/그룹사 특화(XZ/XY)','모빌리티(XZ): <strong>5.8%</strong><br>일반(XY): <strong>6.8%</strong><br>36개월 잔존가치 65%'],
   ])
   +'<hr class="dv">'
@@ -18798,20 +18890,20 @@ PANELS.newgrandeur = (function(){
   'KSF 인기사양 무상장착 <strong>140만원 상당</strong> — 프리미엄/익스클루시브/캘리그래피 트림별 사양 선택',
   '하이브리드 트레이드-인 당사 <strong>100만원</strong> / 타사 <strong>50만원</strong> (ICE는 50만/30만, 12월도 연장 적용)',
   '상생파트너 특별조건 <strong>30만원</strong> — 1차 산업종사자·영업용 운전자 대상',
-  '생산월 조건 — <strong>HEV 한정 전 생산분 100만원</strong> (ICE는 생산월 조건 없음, 무이자와 중복 불가)',
-  '더 뉴 그랜저 HEV <strong>2.5개월 납기</strong> — 대기 고객 출고 일정 사전 안내 필수',
+  '생산월 조건 — <strong>HEV 한정 전 생산분 100만원</strong> (ICE는 생산월 조건 없음, 60개월 무이자와 중복 적용 가능)',
+  '더 뉴 그랜저 ICE/HEV <strong>즉시 출고 가능</strong>',
   '신차 변경 수준의 실내 리프레쉬 — <strong>플레오스 커넥트/슬림 정보창</strong> 적극 소구',
   '<span class="rred"><strong>플레오스 관련 하단 HOW TO 영상 필수 시청 후 고객 시연</strong></span>',
 ]);
 
 var saleSection_ = saleSectionV2([
     radioGroup('60개월 무이자 OR KSF 인기사양 무상장착 (중복 불가·택1)', 'sg',
-      makeCardRadio('com','60개월 무이자 할부','<span class="hl">전구간 무이자</span><br><small>모빌리티(JM)·법인(JB) · 생산월 조건과 중복 불가 · 최소 선수율 20% 이상 납입必</small>','newgrandeur-sixtyfree','new',0) +
-      makeCardRadio('com','K-세일페스타(KSF) 인기사양 무상장착','<span class="hl">140만원 상당</span><br><small>프리미엄: 스마트센스Ⅰ(140만) · 익스클루시브: 스마트센스Ⅱ(140만) · 캘리그래피: 100만(스마트센스 기본적용)</small>','newgrandeur-sixtyfree','',140)
+      makeCardRadio('com','60개월 무이자 할부','<span class="hl">전구간 무이자</span><br><small>개인/개인사업자(AA1,BA1) 무이자 · 법인(CA1)은 1% 초저금리 · 모빌리티 할부(JM적용)/일반 할부(JB적용) · 생산월 조건과 중복 적용 가능 · 최소 선수율 20% 이상 납입必</small>','newgrandeur-sixtyfree','new',0) +
+      makeCardRadio('com','K-세일페스타(KSF) 인기사양 무상장착','<span class="hl">140만원 상당</span><br><small>개인(AA1)/개인사업자(BA1) 한정 · 프리미엄: 스마트센스Ⅰ(140만) · 익스클루시브: 스마트센스Ⅱ(140만) · 캘리그래피: 100만(스마트센스 기본적용)</small>','newgrandeur-sixtyfree','',140)
     ),
     ['상생파트너 특별조건','<span class="hl">30만원</span><br><small>1차 산업종사자(농축수임광업) 또는 영업용 운전자 (AA1,BA1)</small>','',30],
     birthMonthRadio('newgrandeur', BIRTH_NEWGRANDEUR),
-    ['비포 서비스 애프터 세일즈','<span class="hl">20만원</span><br><small>비포서비스 점검 후 3개월 뒤 말일까지 신차 구매 시 (HEV 한정)</small>','',20],
+    ['비포 서비스 애프터 세일즈','<span class="hl">20만원</span><br><small>비포서비스 점검 후 3개월 뒤 말일까지 신차 구매 시</small>','',20],
     rentRadio('newgrandeur'),
     corpRadio('newgrandeur'),
     goodfriendRadio('newgrandeur'),
@@ -18822,7 +18914,7 @@ var saleSection_ = saleSectionV2([
   ]);
 
   var promoSection_ = promoSection([
-    [true,'그랜저 무이자 프로모션(JM/JB)','개인/개인사업자(AA1/BA1) 36M <strong>5.4%→무이자</strong>/48M <strong>5.5%→무이자</strong>/60M <strong>5.6%→무이자</strong><br>법인(CA1) 36M <strong>6.2%→1.0%</strong>/48M <strong>6.3%→1.0%</strong>/60M <strong>6.4%→1.0%</strong><br><small>최소 선수율 20% 이상 납입必 · 생산월 조건과 중복 불가</small>'],
+    [true,'그랜저 무이자 프로모션(JM/JB)','개인/개인사업자(AA1/BA1) 36M <strong>5.4%→무이자</strong>/48M <strong>5.5%→무이자</strong>/60M <strong>5.6%→무이자</strong><br>법인(CA1) 36M <strong>6.2%→1.0%</strong>/48M <strong>6.3%→1.0%</strong>/60M <strong>6.4%→1.0%</strong><br><small>최소 선수율 20% 이상 납입必 · 생산월 조건과 중복 적용 가능</small>'],
     [true,'임직원/그룹사 특화(XZ/XY)','모빌리티(XZ): <strong>6.3%</strong><br>일반(XY): <strong>7.3%</strong><br>24/36개월 잔존가치 65%'],
     [false,'표준형(JH/JA)','36M: <strong>5.4%</strong>/48M: <strong>5.5%</strong>/60M: <strong>5.6%</strong>'],
   ]);
@@ -18901,10 +18993,10 @@ var saleSection_ = saleSectionV2([
       'linear-gradient(135deg,var(--hyundai-blue-light) 0%,#F5F9FF 60%,#EEF8FF 100%)',
       '',
       '더 뉴 그랜저',
-      '60개월 무이자 OR 생산월 HEV100만',
+      '60개월 무이자 + 생산월 HEV100만',
       ['ICE','HEV','신형']
     )
-    + delivBox('ICE 즉시, HEV 1개월', null)
+    + delivBox('ICE/HEV 즉시', null)
     + tipSection
     + '<hr class="dv">'
     + saleSection_
@@ -18917,6 +19009,7 @@ var saleSection_ = saleSectionV2([
   ['def','거치형'],
   ['yuye','반납유예형'],
   ['emp','임직원 특화'],
+  ['j5','현장렌트사'],
   ['jk','단기소액저금리']
 ])
 +tblStd('newgrandeur','JH','JA', RATE_CONFIG.ICE_STANDARD.std)
@@ -18948,6 +19041,7 @@ var saleSection_ = saleSectionV2([
   </div>
 </div>`
 +genEmpPanel('newgrandeur','6.3','7.3','임직원/그룹사 특화 할부','더 뉴 그랜저·팰리세이드 HEV 포함 ※가솔린 2.5/2.5터보 엔진限 이용 가능').replace('ppanel active','ppanel')
++ tblJ5('newgrandeur','6.8%','7.0%')
 + tblJK('newgrandeur', '1,500만원')
 + productSection
 + eduSection
@@ -18959,7 +19053,7 @@ var saleSection_ = saleSectionV2([
 /* ── 베뉴 ── */
 PANELS.venue=(()=>{
   return hdr('linear-gradient(135deg,#1565C0,#1E88E5)','','베뉴','ICE · 모빌리티(JH) 5.4%',['ICE'])
-  +delivBox('6개월', '레이/레이EV 10개월, 모닝 2.5개월')
+  +delivBox('6개월', '레이/레이EV 10개월, 모닝 3.5개월')
   +tipBox('베뉴 핵심 전략', [
   '트레이드인(50만)+세이브오토(30만)+굿프렌드(15만) → 최대 <strong>95만원</strong>',
   '법인 대표자: 현장법인(50만)+트레이드인(50만)+세이브오토(30만) → 최대 <strong>130만원</strong>',
@@ -18987,7 +19081,7 @@ PANELS.venue=(()=>{
 /* ── 코나 ICE/HEV ── */
 PANELS.konaice=(()=>{
   return hdr('linear-gradient(135deg,#1565C0,#1E88E5)','','코나 ICE / HEV','ICE / HEV · 모빌리티(JH) 5.4%',['ICE','HEV'])
-  +delivBox('ICE 2개월, HEV 1개월', '셀토스 3.5개월, 니로 4~5주')
+  +delivBox('ICE 1개월, HEV 3주', '셀토스(가솔린) 2.5개월, 니로HEV 4~5주')
   +tipBox('코나 ICE/HEV 핵심 전략', [
   '운전결심 PLCC(20만)+트레이드인(50만)+세이브오토(30만)+굿프렌드(15만) → 최대 <strong>115만원</strong>',
   '현장렌트사: 1대 10만 / 2~3대 30만 / 4~5대 40만 / 6대↑ 50만',
@@ -19018,7 +19112,7 @@ PANELS.konaice=(()=>{
 /* ── 디 올 뉴 투싼 (NX5) ── */
 PANELS.tucson=(()=>{
   return hdr('linear-gradient(135deg,#1565C0,#1E88E5)','','디 올 뉴 투싼','NX5 신규 출시 · 세이브오토 30만',['ICE','HEV','신형'])
-  +delivBox('가솔린(N라인 포함) 4개월', '스포티지 가솔린/HEV 3개월')
+  +delivBox('가솔린/HEV(N라인 포함) 3개월', '스포티지 가솔린 4~5주, HEV 4~5주')
   +tipBox('디 올 뉴 투싼(NX5) 핵심 전략', [
   '<strong>NX5 출시 초기</strong> — 기본조건·생산월조건·트레이드인 타겟 <strong>미운영</strong> (타겟 시스템 정비 중, 추후 반영 예정)',
   '세이브오토 <strong>30만원</strong> 적극 활용',
@@ -19033,23 +19127,24 @@ PANELS.tucson=(()=>{
     saveAutoSingle('tucson',30),
   ])
   +'<hr class="dv">'
-  +ptabs('tucson',[['std','표준형'],['var','변동금리'],['def','거치형'],['yuye','반납유예형'],['jk','단기소액저금리']])
+  +ptabs('tucson',[['std','표준형'],['var','변동금리'],['def','거치형'],['yuye','반납유예형'],['j5','현장렌트사'],['jk','단기소액저금리']])
   +tblStd('tucson','JH','JA',STD_ICE_SHORT)
   +tblVar('tucson','JJ','JI',VAR_ICE)
   +tblDef('tucson','JG','JF',DEF_ICE)
   +tblYuye('tucson','XV','XU', RATE_CONFIG.ICE_STANDARD.yuye)
+  +tblJ5('tucson','6.8%','7.0%')
   +tblJK('tucson', '1,500만원');
 })();
 
 /* ── 싼타페 ── */
 PANELS.santafe=(()=>{
   return hdr('linear-gradient(135deg,#1565C0,#1E88E5)','','싼타페','KSF 100만 or 60M무이자 · 생산월 최대 100만',['ICE','HEV'])
-  +delivBox('ICE/HEV 3주 (발급재고 즉시출고 가능)', '쏘렌토 5~6주')
+  +delivBox('별도 공지 (26MY 단산예정, 11/30 마감기준 생산계획 限 · 『싼타페(MX5) 26MY ICE/HEV 단산 공지』 공문 참조)', '쏘렌토 가솔린 5~6주, HEV 4~5주')
   +tipBox('싼타페 ICE/HEV 핵심 전략', [
   '<strong>12월 신규!</strong> 60개월 무이자(JM) OR K-세일페스타(KSF) 기본조건 <strong>100만원</strong> 中 택1 (중복 불가)',
   '상생파트너 특별조건 <strong>30만원</strong>',
   '하이브리드 트레이드-인 당사 <strong>100만원</strong> / 타사 <strong>50만원</strong> (ICE는 50만/30만 동일, 12월 연장)',
-  '생산월 조건 — 25년 12월 이전~26년 10월 생산 전구간 <strong>100만원</strong> (11월 이후 생산분 조건 없음, 무이자와 중복 불가)',
+  '생산월 조건 — 25년 12월 이전~26년 10월 생산 전구간 <strong>100만원</strong> (11월 이후 생산분 조건 없음, 60개월 무이자와 중복 적용 가능)',
   'KSF(100만)+생산월(100만)+전시차조건(30만)+트레이드인(ICE 50만/<strong>HEV 100만</strong>)+세이브오토(30만)+굿프렌드(15만) → 최대 <strong>325만원</strong> (HEV는 <strong>375만원+α</strong>)',
   '최소 선수율 20% 이상 납입必',
   '현장렌트사: 1대 10만 / 2~3대 30만 / 4~5대 40만 / 6대↑ 50만 (ICE/HEV 포함)',
@@ -19057,8 +19152,8 @@ PANELS.santafe=(()=>{
   +'<hr class="dv">'
   +saleSectionV2([
     radioGroup('60개월 무이자 OR K-세일페스타(KSF) 기본조건 (중복 불가·택1)', 'sg',
-      makeCardRadio('com','60개월 무이자 할부','<span class="hl">전구간 무이자</span><br><small>모빌리티(JM) · 최소 선수율 20% 이상 납입必</small>','santafe-sixtyfree','new',0) +
-      makeCardRadio('com','K-세일페스타(KSF) 기본조건','<span class="hl">100만원</span><br><small>금리표에서 무이자 확인</small>','santafe-sixtyfree','',100)
+      makeCardRadio('com','60개월 무이자 할부','<span class="hl">전구간 무이자</span><br><small>개인/개인사업자(AA1,BA1) · 모빌리티 할부 한정 적용(법인 고객 이용 불가) · 최소 선수율 20% 이상 납입必</small>','santafe-sixtyfree','new',0) +
+      makeCardRadio('com','K-세일페스타(KSF) 기본조건','<span class="hl">100만원</span><br><small>개인/개인사업자(AA1,BA1) · 금리표에서 무이자 확인</small>','santafe-sixtyfree','',100)
     ),
     ['상생파트너 특별조건','<span class="hl">30만원</span><br><small>1차 산업종사자(농축수임광업) 또는 영업용 운전자 (AA1,BA1)</small>','',30],
     birthMonthRadio('santafe', BIRTH_SANTAFE),
@@ -19086,11 +19181,11 @@ PANELS.santafe=(()=>{
 
 /* ── 팰리세이드 ── */
 PANELS.palisade=(()=>{
-  return hdr('linear-gradient(135deg,#1565C0,#1E88E5)','','팰리세이드','런칭모델 200만 D/C · 10월생산 100만',['ICE','HEV'])
-  +delivBox('ICE/HEV 3주 (발급재고 즉시출고 가능, 하이루프 +3주)', null)
+  return hdr('linear-gradient(135deg,#1565C0,#1E88E5)','','팰리세이드','런칭모델 200만 D/C · 27MY생산 100만',['ICE','HEV'])
+  +delivBox('ICE/HEV 2주 (하이루프 +3주)', null)
   +tipBox('팰리세이드 ICE/HEV 핵심 전략', [
-  '런칭모델(구형) 한정 생산월 <strong>200만원</strong> D/C',
-  '10월 생산분(27MY)은 <strong>100만원</strong> 별도 유지',
+  '런칭모델(구형) 7~9월 생산분 한정 생산월 <strong>200만원</strong> D/C',
+  '27MY 7~11월 생산분은 <strong>100만원</strong> (하이루프 제외)',
   '상생파트너 특별조건 <strong>30만원</strong>',
   '하이브리드 트레이드-인 당사 <strong>100만원</strong> / 타사 <strong>50만원</strong> (ICE는 50만/30만 동일, 12월 연장)',
   '생산월(최대200만)+전시차조건(50만)+트레이드인(ICE 50만/<strong>HEV 100만</strong>)+세이브오토(50만)+굿프렌드(15만) → 최대 <strong>365만원</strong> (HEV는 <strong>415만원</strong>)',
@@ -19127,8 +19222,8 @@ PANELS.palisade=(()=>{
 
 /* ── 스타리아 ── */
 PANELS.staria=(()=>{
-  return hdr('linear-gradient(135deg,#1565C0,#1E88E5)','','스타리아','전용카드 50만 / 생산월 최대 200만',['ICE','HEV'])
-  +delivBox('LPi/HEV 3주', '카니발 가솔린 5~6주, HEV 2.5개월')
+  return hdr('linear-gradient(135deg,#1565C0,#1E88E5)','','스타리아','전용카드 50만 / 생산월 조건 미운영',['ICE','HEV'])
+  +delivBox('LPi/HEV 3주', '카니발(일반가솔린/HEV) 4~5주')
   +tipBox('스타리아 ICE/HEV 핵심 전략', [
   '전용카드 프로모션 <strong>50만원</strong>(할인25만+캐시백25만) — 하이브리드 포함, 영업용·EV 제외',
   '상생파트너 특별조건 <strong>30만원</strong>',
@@ -19164,7 +19259,7 @@ PANELS.staria=(()=>{
 /* ── 포터 LPDI ── */
 PANELS.porterlpdi=(()=>{
   return hdr('linear-gradient(135deg,#1565C0,#1E88E5)','','포터 LPDI','60개월 무이자(역대 최초) / 상생파트너 90만',['LPDI','소상'])
-  +delivBox('A/T 3주, M/T 1개월', '봉고/봉고EV 5~6주')
+  +delivBox('3주 (26MY 단산예정, ~12/2 마감 전 요청건 限 생산대응 가능 · 『포터 26MY(특장포함) ICE/EV 단산 공지』 공문참조)', '봉고 5~6주')
   +tipBox('포터 LPDI 핵심 전략', [
   '<strong>12월 신규!</strong> 역대 최초 60개월 무이자(JM/JB) — 별도 중복 불가 조건 없음',
   '<strong>생산월 조건 없음</strong> — 트레이드인(100만)+전시차조건(20만)+상생파트너(50만)+상생파트너 충전비(20만)+굿프렌드(15만) → 최대 <strong>205만원</strong>',
@@ -19176,7 +19271,7 @@ PANELS.porterlpdi=(()=>{
 ])
   +'<hr class="dv">'
   +saleSectionV2([
-    ['60개월 무이자 할부','<span class="hl">전구간 무이자</span><br><small>모빌리티(JM)·법인(JB) · 최소 선수율 30% 이상 납입必</small>','new',0],
+    ['60개월 무이자 할부','<span class="hl">전구간 무이자</span><br><small>개인/개인사업자/법인직구매/실차주계약(AA1,BA1,BD1,BE1) 무이자 · 법인(CA1)은 1% 초저금리 · 최소 선수율 30% 이상 납입必</small>','new',0],
     ['상생파트너 특별조건','<span class="hl">50만원</span><br><small>1차 산업종사자(농축수임광업) 또는 영업용 운전자 (AA1,BA1)</small>','',50],
     ['상생파트너 충전비','SK가스 <span class="hl">20만원</span>','',20],
     ['경남 용달협회 협회원 특화 프로모션', '<span class="hl">20만원</span><br><small>협회원 포터 계약·출고 · 경남한정 · 10/1~12/31 출고 · 경력증명서 등 1부 제출</small>', '', 20],
@@ -19189,7 +19284,7 @@ PANELS.porterlpdi=(()=>{
     saveAutoRadio2030('porterlpdi'),
   ])
   +'<hr class="dv">'
-  +promoSection([[true,'포터LPDi 무이자 프로모션(JM/JB)','모빌리티 36M <strong>5.4%→무이자</strong>/48M <strong>5.5%→무이자</strong>/60M <strong>5.6%→무이자</strong><br>일반 36M <strong>6.2%→1.0%</strong>/48M <strong>6.3%→1.0%</strong>/60M <strong>6.4%→1.0%</strong><br><small>최소 선수율 30% 이상 납입必</small>'],[false,'표준형(JH)','36M: <strong>5.4%</strong>/48M: <strong>5.5%</strong>/60M: <strong>5.6%</strong>'],[true,'차량반납 유예형(XV/XU)','모빌리티(XV): 36~60M <strong>6.3%</strong><br>일반(XU): 36~60M <strong>7.3%</strong>']])
+  +promoSection([[true,'포터LPDi 무이자 프로모션(JM/JB)','모빌리티 할부(JM) 개인/개인사업자/법인직구매/실차주계약(AA1,BA1,BD1,BE1) 36M <strong>5.4%→무이자</strong>/48M <strong>5.5%→무이자</strong>/60M <strong>5.6%→무이자</strong><br>일반 할부(JB) 법인(CA1) 36M <strong>6.2%→1.0%</strong>/48M <strong>6.3%→1.0%</strong>/60M <strong>6.4%→1.0%</strong><br><small>최소 선수율 30% 이상 납입必</small>'],[false,'표준형(JH)','36M: <strong>5.4%</strong>/48M: <strong>5.5%</strong>/60M: <strong>5.6%</strong>'],[true,'차량반납 유예형(XV/XU)','모빌리티(XV): 36~60M <strong>6.3%</strong><br>일반(XU): 36~60M <strong>7.3%</strong>']])
   +'<hr class="dv">'
  +ptabs('porterlpdi',[['std','표준형'],['var','변동금리'],['def','거치형'],['yuye','차량반납유예형'],['jk','단기소액저금리']])
   +tblStd('porterlpdi','JH','JA',STD_ICE)
@@ -19202,7 +19297,7 @@ PANELS.porterlpdi=(()=>{
 /* ── 코나 일렉트릭 ── */
 PANELS.konaev=(()=>{
   return hdr('linear-gradient(135deg,#1B5E20,#2E7D32)','','코나 일렉트릭','EV 부담Down 2.8% · 월 10만원대!',['EV'])
-  +delivBox('1개월', 'EV3 5개월')
+  +delivBox('2개월', 'EV3 5개월')
   +tipBox('코나 일렉트릭 최적 판매 전략', [
   '트레이드인(100만)+전시차조건(30만)+충전크레딧(20만)+굿프렌드(15만) → 최대 <strong>165만원</strong>',
   'EV 부담Down(XI) 2.8% · 최대 유예율 60% → <strong style="color:#E65100;">월 10만원대</strong>',
@@ -19226,7 +19321,7 @@ PANELS.konaev=(()=>{
   +'<hr class="dv">'
   +promoSection([
     [true,'EV 부담Down','신규(XI/XH): 36M <strong>2.8%</strong> / <strong>3.8%</strong><br>재구매-EV(XE/XA): 36M <span style="color:#C62828;font-weight:800;">2.3%</span> / 3.3%<br>재구매-승용(XM/XL): 36M <span style="color:#C62828;font-weight:800;">2.3%</span> / 3.3% <small>(유예율55%)</small>'],
-    [true,'EV 렌트·리스 프로모션 (당사7%+캐캐7%=14%)','이용자명의리스(60개월·2만km) 월 <strong>47만원대~</strong><br><small><strong style="color:var(--accent-warn);">\'26.12/31 이전 출고 한정</strong> · 지자체별 보조금에 따라 상이 · N·영업용 불가</small>'],
+    [true,'EV 렌트·리스 프로모션 (당사7%+캐캐7%=14%)','이용자명의리스(60개월·2만km) 월 <strong>40만원대~</strong><br><small><strong style="color:var(--accent-warn);">\'26.12/31 이전 출고 한정</strong> · 지자체별 보조금에 따라 상이 · N·영업용 불가</small>'],
     [false,'택시 동반자 플랜(JM/JB)','모빌리티(JM) 36M <strong>2.7%</strong> / 48M 2.8% / 60M 2.9%<br>일반(JB) 36M <strong>3.5%</strong> / 48M 3.6% / 60M 3.7%'],
     [false,'표준형(JH)','36M: <strong>4.9%</strong>/48M: <strong>5.0%</strong>/60M: <strong>5.1%</strong>'],
   ])
@@ -19238,6 +19333,7 @@ PANELS.konaev=(()=>{
   ['var','변동금리'],
   ['def','거치형'],
   ['yuye','반납유예형'],
+  ['j5','현장렌트사'],
   ['jk','단기소액 무이자'],
 ])
 
@@ -19284,6 +19380,7 @@ PANELS.konaev=(()=>{
   +tblVar('konaev','JJ','JI', RATE_CONFIG.EV_HYUNDAI.var)
   +tblDef('konaev','JG','JF', RATE_CONFIG.EV_HYUNDAI.def)
   +tblYuye('konaev','XV','XU', RATE_CONFIG.EV_HYUNDAI.yuye)
+  +tblJ5('konaev','6.0%','6.2%')
   +tblJK('konaev', '1,500만원')
   })();
 
@@ -19291,7 +19388,7 @@ PANELS.konaev=(()=>{
 /* ── 아이오닉5 ── */
 PANELS.ioniq5=(()=>{
 const ev = '<div class="vpanel active" id="vp-ioniq5-ev" data-g="ioniq5">'
-  + delivBox('EV 1개월, N 1개월', 'EV5 7개월, EV6 4개월')
+  + delivBox('EV 즉시, N 2개월', 'EV5 9개월, EV6 3.5개월')
   + tipBox('아이오닉5 핵심 전략', [
         '생산월(최대100만)+전시차조건(30만)+트레이드인(100만)+충전크레딧(20만)+굿프렌드(15만) → 최대 <strong>265만원</strong>',
     'EV 부담Down 신규 <strong>2.8%</strong> / 재구매 <strong>2.3%</strong> — 스트레스프리 패키지 무상 포함',
@@ -19313,7 +19410,7 @@ const ev = '<div class="vpanel active" id="vp-ioniq5-ev" data-g="ioniq5">'
   + '<hr class="dv">'
   + promoSection([
     [true,'EV 부담Down','신규(XI/XH): 36M <strong>2.8%</strong> / <strong>3.8%</strong><br>재구매-EV(XE/XA): 36M <span style="color:#C62828;font-weight:800;">2.3%</span> / 3.3% (유예율60%)<br>재구매-승용(XM/XL): 36M <span style="color:#C62828;font-weight:800;">2.3%</span> / 3.3% (유예율55%)'],
-    [true,'EV 렌트·리스 프로모션 (당사7%+캐캐7%=14%)','이용자명의리스(60개월·2만km) 월 <strong>48만원대~</strong><br><small><strong style="color:var(--accent-warn);">\'26.12/31 이전 출고 한정</strong> · 지자체별 보조금에 따라 상이 · N·영업용 불가</small>'],
+    [true,'EV 렌트·리스 프로모션 (당사7%+캐캐7%=14%)','이용자명의리스(60개월·2만km) 월 <strong>40만원대~</strong><br><small><strong style="color:var(--accent-warn);">\'26.12/31 이전 출고 한정</strong> · 지자체별 보조금에 따라 상이 · N·영업용 불가</small>'],
     [false,'EV 택시 동반자 플랜(JM/JB)','모빌리티(JM) 36M <strong>2.7%</strong> / 48M 2.8% / 60M 2.9%<br>일반(JB) 36M <strong>3.5%</strong> / 48M 3.6% / 60M 3.7%'],
     [false,'표준형(JH)','36M: <strong>4.9%</strong>/48M: <strong>5.0%</strong>/60M: <strong>5.1%</strong>'],
   ])
@@ -19383,7 +19480,7 @@ const ev = '<div class="vpanel active" id="vp-ioniq5-ev" data-g="ioniq5">'
 /* ── 아이오닉6 ── */
 PANELS.ioniq6=(()=>{
 const ev = '<div class="vpanel active" id="vp-ioniq6-ev" data-g="ioniq6">'
-  + delivBox('EV/N 1개월', 'EV4 5개월')
+  + delivBox('즉시 (N 포함)', 'EV4 4개월')
   + tipBox('아이오닉6 핵심 전략', [
         '생산월(최대100만)+전시차조건(30만)+트레이드인(100만)+충전크레딧(20만)+굿프렌드(15만) → 최대 <strong>265만원</strong>',
     'EV 부담Down 신규 <strong>2.8%</strong> / 재구매 <strong>2.3%</strong> — 스트레스프리 패키지 무상 포함',
@@ -19474,11 +19571,11 @@ const ev = '<div class="vpanel active" id="vp-ioniq6-ev" data-g="ioniq6">'
 
 /* ── 아이오닉9 ── */
 PANELS.ioniq9=(()=>{
-  return hdr('linear-gradient(135deg,#1B5E20,#2E7D32)','','아이오닉9','올해의차 주인공 / 생산월 최대 300만',['EV'])
-  +delivBox('1.5개월', 'EV9 2.5개월')
+  return hdr('linear-gradient(135deg,#1B5E20,#2E7D32)','','아이오닉9','올해의차 주인공 / 생산월 최대 200만',['EV'])
+  +delivBox('3주', 'EV9 2개월')
   +tipBox('아이오닉9 핵심 전략', [
   '2026 올해의차 3관왕 — 상품성 적극 소구',
-  '생산월(최대200만)+전시차조건(50만)+트레이드인(100만)+노후차트레이드인(20만)+굿프렌드(15만) → 최대 <strong>385만원+α</strong>',
+  '생산월(최대200만)+전시차조건(50만)+트레이드인(100만)+굿프렌드(15만) → 최대 <strong>365만원+α</strong>',
   '25년 12월 이전~26년 8월 재고: 생산월 <strong>200만원</strong> — 혜택 집중 소구',
   'EV9 프레스티지 AWD 대비 84만원 저렴+배터리 10.5kWh 우위+AI 어시스턴트 기본',
 ])
@@ -19490,13 +19587,13 @@ PANELS.ioniq9=(()=>{
     corpRadio('ioniq9','hlev'),
     goodfriendRadio('ioniq9','hlev'),
     ['한국항공우주산업/한국항공서비스 임직원 D/C', '<span class="hl">30만원</span><br><small>재직증명서 제출 · 경남한정 · 7/1~12/31 출고 · 선착순 조기마감</small>', 'new', 30],
-    tradeInRadioWithOld('ioniq9',100,50,20,'hlev'),
+    tradeInRadio('ioniq9',100,50,'hlev'),
     ['전시차 조건','<span class="hlev">50만원</span><br><small>전월 말일 이전 입고분 限</small>','new',50],
     saveAutoRadio('ioniq9','hlev'),
   ])
   +'<hr class="dv">'
   +promoSection([
-    [true,'EV 렌트·리스 프로모션 (당사4%+캐캐4%)','이용자명의리스(60개월·2만km) 월 <strong>88만원대~</strong><br><small><strong style="color:var(--accent-warn);">\'26.12/31 이전 출고 한정</strong> · 지자체별 보조금에 따라 상이 · N·영업용 불가</small>'],
+    [true,'EV 렌트·리스 프로모션 (당사4%+캐캐4%)','이용자명의리스(60개월·2만km) 월 <strong>80만원대~</strong><br><small><strong style="color:var(--accent-warn);">\'26.12/31 이전 출고 한정</strong> · 지자체별 보조금에 따라 상이 · N·영업용 불가</small>'],
   ])
   +'<hr class="dv">'
 +ptabs('ioniq9',[
@@ -19516,7 +19613,7 @@ PANELS.ioniq9=(()=>{
 /* ── 포터 EV ── */
 PANELS.porterev=(()=>{
   return hdr('linear-gradient(135deg,#1B5E20,#2E7D32)','','포터 일렉트릭','EV 부담Down 2.8%',['EV','소상'])
-  +delivBox('3주', '봉고/봉고EV 5~6주')
+  +delivBox('3주 (26MY 단산예정, ~12/2 마감 전 요청건 限, 특장차량 작업납기 추가소요)', '봉고EV 5~6주')
   +tipBox('포터 일렉트릭 핵심 전략', [
   '생산월(최대100만)+전시차조건(20만)+트레이드인(100만)+굿프렌드(15만) → 최대 <strong>235만원</strong>',
   'EV 부담Down(XI) 2.8% · 최대 유예율 50% → <strong style="color:#E65100;">월 10만원대</strong>',
@@ -19526,7 +19623,7 @@ PANELS.porterev=(()=>{
 ])
   +'<hr class="dv">'
   +saleSectionV2([
-    ['경남 용달협회 협회원 특화 프로모션', '<span class="hlev">20만원</span><br><small>협회원 포터 계약·출고 · 경남한정 · 10/1~11/30 출고 · 경력증명서 등 1부 제출</small>', '', 20],
+    ['경남 용달협회 협회원 특화 프로모션', '<span class="hlev">20만원</span><br><small>협회원 포터 계약·출고 · 경남한정 · 10/1~12/31 출고 · 경력증명서 등 1부 제출</small>', '', 20],
     birthMonthRadio('porterev', BIRTH_PORTEREV, 'hlev'),
     ['비포 서비스 애프터 세일즈','<span class="hlev">20만원</span><br><small>비포서비스 점검 후 3개월 뒤 말일까지 신차 구매 시</small>','',20],
     corpRadio('porterev','hlev'),
@@ -19623,7 +19720,7 @@ PANELS.st1ev=(()=>{
 PANELS.stariaev=(()=>{
   return hdr('linear-gradient(135deg,#1B5E20,#2E7D32)','','스타리아 일렉트릭','신규 차종 추가 <span class="badge-new">NEW</span>',['EV'])
   +`<div class="new-box">🆕 <strong>5월 신규 추가 차종!</strong> 스타리아 일렉트릭</div>`
-  +delivBox('승용/화물 2~3개월, 승합(11인승) 4~5개월', 'PV5 5개월')
+  +delivBox('승용/화물 1~2개월, 승합(11인승) 3~4개월', 'PV5 10개월')
   +tipBox('스타리아 일렉트릭 핵심 전략', [
   '신규 출시 차종 — 트레이드인·생산월 조건 없음 · 전시차(20만)+세이브오토(30만)+굿프렌드(15만) → <strong>65만원</strong>',
   'EV 에브리케어 — 화재 100억·잔가 55%·10년 무상점검 적극 강조',
@@ -19666,8 +19763,8 @@ PANELS.stariaev=(()=>{
 
 /* ── 넥쏘 FCEV ── */
 PANELS.nexo=(()=>{
-  return hdr('linear-gradient(135deg,#1B5E20,#2E7D32)','','넥쏘 FCEV','부담Down 39M 2.8% / 트레이드인 강화 200만',['FCEV'])
-  +`<div class="chg-box"><strong>6월 변경</strong> · 넥쏘 부담Down: 39M 모빌리티 <strong>2.8%</strong> / 일반 <strong>3.8%</strong><br>· <strong style="color:#4527A0;">트레이드인 강화: 넥쏘 外 차종 당사 매각도 200만원 가능!</strong><br>· <strong style="color:#4527A0;">타사 차량 신규 매각: 100만원 (신규 적용)</strong></div>`
+  return hdr('linear-gradient(135deg,#1B5E20,#2E7D32)','','넥쏘 FCEV','부담Down 39M 1.8% / 트레이드인 강화 200만',['FCEV'])
+  +`<div class="chg-box"><strong>12월 기준</strong> · 넥쏘 부담Down: 39M 모빌리티 <strong>1.8%</strong> / 일반 <strong>2.8%</strong><br>· <strong style="color:#4527A0;">트레이드인 강화: 넥쏘 外 차종 당사 매각도 200만원 가능!</strong><br>· <strong style="color:#4527A0;">타사 차량 신규 매각: 100만원</strong></div>`
   +delivBox('3주 (발급재고 즉시출고 가능)', null)
   +tipBox('넥쏘 최적 판매 전략', [
   '<strong>1주년 기념 대폭 강화!</strong> 부담Down 39M <strong>1.8%</strong> — 월 약 <strong>8만원(일 2,700원)!</strong>',
@@ -19730,7 +19827,7 @@ PANELS.gv90=(()=>{
 ])
   +'<hr class="dv">'
   +saleSectionV2([
-      ['제네시스 EV 웰컴크레딧','<span class="hlg">20만원</span><br><small>제네시스 EV 전용 혜택</small>','new',20],
+      ['제네시스 EV 웰컴크레딧','<span class="hlg">20만원</span><br><small>제네시스 EV 전용 혜택 (기본 지급)</small>','new',20],
       ['전시차 조건','<span class="hlg">100만원</span><br><small>전월 말일 이전 입고분 限</small>','new',100],
       saveAutoRadio('gv90','hlg'),
   ])
@@ -19763,15 +19860,14 @@ PANELS.gv90=(()=>{
 
 /* ── G90 ── */
 PANELS.g90=(()=>{
-  return hdr('linear-gradient(135deg,#1A237E,#283593)','','제네시스 G90','THE BETTER CHOICE 최대 300만 / 상생파트너 50만',['ICE'])
-  +delivBox('1개월 (LWB·BLACK +1주, 발급재고 즉시출고 가능)', null)
+  return hdr('linear-gradient(135deg,#1A237E,#283593)','','제네시스 G90','전용카드+전시차+트레이드인 최대 365만 / 상생파트너 50만',['ICE'])
+  +delivBox('1개월 (LWB 포함, 발급재고 즉시출고 가능)', null)
   +tipBox('제네시스 G90 핵심 전략', [
   '상생파트너 특별조건 <strong>50만원</strong>',
   '전시차 조건 <strong>100만원</strong> (전월 말일 이전 입고분 限)',
   '생산월 조건 운영하지 않음',
   '전용카드(50만)+전시차조건(100만)+트레이드인(200만)+굿프렌드(15만) → 최대 <strong>365만원</strong>',
   '반납유예형(XU/XV) — 잔가미보장 차종으로 36M 유예50%/48M 유예40%, 60M 미운영',
-  '더블픽: HEV 신차 대기 중인 제네시스 고객 리스 12/24개월 → 신차 우선공급',
 ])
   +'<hr class="dv">'
   +saleSectionV2([
@@ -19821,7 +19917,7 @@ PANELS.g90=(()=>{
 /* ── GV80 ── */
 PANELS.gv80=(()=>{
   return hdr('linear-gradient(135deg,#1A237E,#283593)','','GV80 / 쿠페','생산월 미운영 / THE BETTER CHOICE',['ICE','쿠페','HEV'])
-  +delivBox('3주 (27MY 런칭)', null)
+  +delivBox('가솔린/쿠페 1개월, HEV 1개월 (2WD +1개월)', null)
   +tipBox('GV80/쿠페 핵심 전략', [
   '생산월 조건 운영하지 않음',
   '상생파트너 특별조건 <strong>50만원</strong> (GV80 HEV 제외)',
@@ -19868,10 +19964,10 @@ PANELS.gv80=(()=>{
 /* ── G80 ICE ── */
 PANELS.g80ice=(()=>{
   return hdr('linear-gradient(135deg,#1A237E,#283593)','','G80','KSF 200만 + 생산월 5%(9월 이전 재고) / G80 리미티드 오퍼',['ICE'])
-  +delivBox('별도 공지 (27MY 추가 생산요청 불가, 발급재고 즉시출고 가능)', null)
+  +delivBox('별도 공지 (27MY 추가 생산요청 불가, 11/27 이전 BTS 배정건 限)', null)
   +tipBox('G80 ICE 핵심 전략', [
   'K-세일페스타(KSF) 기본조건 <strong>200만원</strong> — 생산월 조건과 중복 적용 가능',
-  '<strong>12월 신규!</strong> G80 리미티드 오퍼 — 차량반납유예형 할부 60개월 3.7%(월26만~) / 리스·렌트 추가 10% 할인 (2.5T 한정, KSF와 중복 불가)',
+  '<strong>12월 신규!</strong> G80 리미티드 오퍼 — 차량반납유예형 할부 60개월 3.7%(월26만~, 2.5T 한정) / 리스·렌트 추가 10% 할인 (2.5T·3.5T 가능, Black 제외) · KSF와 중복 불가',
   '생산월 조건 — 9월 이전 재고 <strong>5%</strong> (10월 이후 생산분은 조건 없음, 기존 8월까지 → 9월까지 연장)',
   '상생파트너 특별조건 <strong>50만원</strong>',
   '전시차 조건 <strong>50만원</strong> (전월 말일 이전 입고분 限)',
@@ -19880,7 +19976,7 @@ PANELS.g80ice=(()=>{
 ])
   +'<hr class="dv">'
   +saleSectionV2([
-      ['K-세일페스타(KSF) 기본조건','<span class="hlg">200만원</span><br><small>생산월 조건과 중복 적용 가능 · G80 리미티드 오퍼와 중복 불가</small>','',200],
+      ['K-세일페스타(KSF) 기본조건','<span class="hlg">200만원</span><br><small>개인(AA1)/개인사업자(BA1) · 생산월 조건과 중복 적용 가능 · G80 리미티드 오퍼와 중복 불가</small>','',200],
       ['상생파트너 특별조건','<span class="hlg">50만원</span><br><small>1차 산업종사자(농축수임광업) 또는 영업용 운전자 (AA1,BA1)</small>','',50],
       ['트레이드인 전용카드','<span class="hlg">50만원</span><br><small>제네시스/현대차 전용카드 1,000만원 결제+세이브오토</small>','',50],
       birthMonthRadioGen('g80ice', BIRTH_G80ICE),
@@ -19898,7 +19994,7 @@ PANELS.g80ice=(()=>{
   ])
   +'<hr class="dv">'
 +promoSection([
-  [true,'G80 리미티드 오퍼 (12월 한정)','할부(XI, 60M) 금리 <strong>3.7%</strong>(유예율60%) 월 <strong>26만원~</strong>(기본형)/<strong>31만원~</strong>(선호형) · 최소 선수율 20% 이상 납입必<br>리스·렌트는 제네시스 파이낸스 대비 <strong>추가 10% 할인</strong> (선수율 제약 없음)<br><small>2.5T 한정(Black 가능) · K-세일페스타와 중복 불가</small>'],
+  [true,'G80 리미티드 오퍼 (12월 한정)','할부(XI, 60M) 금리 <strong>3.7%</strong>(유예율60%) 월 <strong>26만원~</strong>(기본형)/<strong>31만원~</strong>(선호형) · 최소 선수율 20% 이상 납입必 · 2.5T 한정(Black 가능)<br>리스·렌트는 제네시스 파이낸스 대비 <strong>추가 10% 할인</strong> (무선수/선수20% 선택 가능)<br><small>리스·렌트: 2.5T·3.5T 가능(Black 제외) · K-세일페스타와 중복 불가</small>'],
   [false,'GS 칼텍스 고급유 할인 프로모션','고급 휘발유 <strong>리터당 50원 할인</strong> (월 최대 2만원)<br><small>\'26.8/1~12/31 · 출고 익월 개별 문자 발송</small>'],
   [false,'트레이드인 할부 (XW/XX)','인증중고차 매각 후 제네시스 신차 구매 시<br>표준형 할부 금리 <strong>-0.5%p</strong> 인하'],
   [true,'임직원/그룹사 특화(XZ/XY)','모빌리티(XZ): <strong>5.8%</strong><br>일반(XY): <strong>6.8%</strong><br>36개월 잔존가치 65%'],
@@ -19920,7 +20016,7 @@ PANELS.g80ice=(()=>{
 /* ── GV70 ICE ── */
 PANELS.gv70ice=(()=>{
   return hdr('linear-gradient(135deg,#1A237E,#283593)','','GV70','KSF 200만 + 생산월 3%(9월 이전 재고) / THE BETTER CHOICE',['ICE'])
-  +delivBox('3주 (발급재고 즉시출고 가능)', null)
+  +delivBox('3주 (2WD/스포츠/외장 매트 +0.5개월)', null)
   +tipBox('GV70 ICE 핵심 전략', [
   'K-세일페스타(KSF) 기본조건 <strong>200만원</strong> — 생산월 조건과 중복 적용 가능',
   '생산월 조건 — 9월 이전 재고 <strong>3%</strong> (10월 이후 생산분은 조건 없음, 기존 8월까지 → 9월까지 연장)',
@@ -19931,7 +20027,7 @@ PANELS.gv70ice=(()=>{
 ])
   +'<hr class="dv">'
   +saleSectionV2([
-      ['K-세일페스타(KSF) 기본조건','<span class="hlg">200만원</span><br><small>생산월 조건과 중복 적용 가능</small>','',200],
+      ['K-세일페스타(KSF) 기본조건','<span class="hlg">200만원</span><br><small>개인(AA1)/개인사업자(BA1) · 생산월 조건과 중복 적용 가능</small>','',200],
       ['상생파트너 특별조건','<span class="hlg">50만원</span><br><small>1차 산업종사자(농축수임광업) 또는 영업용 운전자 (AA1,BA1)</small>','',50],
       ['트레이드인 전용카드','<span class="hlg">50만원</span><br><small>제네시스/현대차 전용카드 1,000만원 결제+세이브오토</small>','',50],
       birthMonthRadioGen('gv70ice', BIRTH_GV70ICE),
@@ -19969,13 +20065,12 @@ PANELS.gv70ice=(()=>{
 
 /* ── 제네시스 G70 ── */
 PANELS.g70=(()=>{
-  return hdr('linear-gradient(135deg,#1A237E,#283593)','','G70 / 슈팅브레이크','THE BETTER CHOICE 50만 / 트레이드인 당사200만',['ICE','슈팅브레이크'])
-  +delivBox('3주', null)
+  return hdr('linear-gradient(135deg,#1A237E,#283593)','','G70 / 슈팅브레이크','상생파트너 50만 / 트레이드인 당사200만',['ICE','슈팅브레이크'])
+  +delivBox('세단 3주, 슈팅브레이크(S/B) 1개월', null)
   +tipBox('G70/슈팅브레이크 핵심 전략', [
   '상생파트너 특별조건 <strong>50만원</strong>',
   '전시차 조건 <strong>50만원</strong> (전월 말일 이전 입고분 限)',
   '전용카드(50만)+전시차조건(50만)+트레이드인(200만)+세이브오토(50만)+굿프렌드(15만) → 최대 <strong>415만원</strong>',
-  '더블픽: HEV 신차 대기 고객 12/24개월 렌트리스 → 신차 우선공급 + 4% 할인',
   '현장렌트사 특별조건 없음 — 코퍼레이트 라디오 그룹 적극 활용',
 ])
   +'<hr class="dv">'
@@ -20012,7 +20107,7 @@ PANELS.g70=(()=>{
 /* ── 제네시스 EV ── */
 PANELS.genesisev=(()=>{
   return hdr('linear-gradient(135deg,#1A237E,#283593)','','GV60 / G80e / GV70e','생산월 조건 미운영 / 상생파트너 50만',['EV'])
-  +delivBox('GV60 1개월(마그마 2개월), G80e 3주, GV70e 1개월', null)
+  +delivBox('GV60 일반 1개월(마그마 1.5개월), G80e 1개월, GV70e 1개월', null)
   +tipBox('제네시스 EV 핵심 전략', [
   '생산월 조건 운영하지 않음 — 전용카드·트레이드인 등 타 혜택으로 소구',
   '상생파트너 특별조건 <strong>50만원</strong> — 1차 산업종사자·영업용 운전자 대상',
@@ -20024,7 +20119,7 @@ PANELS.genesisev=(()=>{
   +'<hr class="dv">'
   +saleSectionV2([
       ['상생파트너 특별조건','<span class="hlg">50만원</span><br><small>1차 산업종사자(농축수임광업) 또는 영업용 운전자 (AA1,BA1)</small>','new',50],
-      ['제네시스 EV 웰컴크레딧','<span class="hlg">20만원</span><br><small>제네시스 EV 전용 혜택</small>','new',20],
+      ['제네시스 EV 웰컴크레딧','<span class="hlg">20만원</span><br><small>제네시스 EV 전용 혜택 (기본 지급)</small>','new',20],
       ['트레이드인 전용카드','<span class="hlg">50만원</span><br><small>제네시스/현대차 전용카드 1,000만원 결제+세이브오토</small>','new',50],
       ['비포 서비스 애프터 세일즈','<span class="hlg">20만원</span><br><small>비포서비스 점검 후 3개월 뒤 말일까지 신차 구매 시</small>','new',20],
       corpRadioGen('genesisev'),
@@ -20192,7 +20287,7 @@ PANELS.commercial = (()=>{
   const dt23 = `<div class="vpanel active" id="vp-commercial-dt23" data-g="commercial">
   ${delivBox('DT23 1개월', null)}
   ${tipBox('DT23 (쏘나타 택시) 핵심 전략', [
-    '세이브오토(30만) + 재구매 최대(50만) + 증차(60만) → 개인택시 최대 <strong>140만원</strong>',
+    '세이브오토(30만) + 재구매/증차 중 최대(60만, 택1) → 개인택시 최대 <strong>90만원</strong>',
     '재구매 2회차 고객: 세이브오토+재구매 → <strong>60만원</strong> / 3회차 이상 → <strong>80만원</strong>',
     '법인택시 표준할인 병행 → 최대 <strong>100만원</strong> (1군 우호 기준)',
     '생산월 조건 없음 — 재고·납기 부담 없이 안정적 공급',
@@ -20211,8 +20306,8 @@ PANELS.commercial = (()=>{
   const grandeur = `<div class="vpanel" id="vp-commercial-grandeur" data-g="commercial">
   ${tipBox('그랜저 영업용 핵심 전략', [
     '생산월(최대 300만) + 세이브오토(30~50만) → 최대 <strong>350만원</strong>',
-    '\'25년 12월 이전~26년 5월 생산 재고 <strong>300만원</strong> 최고 조건',
-    '26년 6월 이후 생산: 생산월 조건 없음',
+    '\'25년 12월 이전~26년 7월 생산 재고 <strong>300만원</strong> 최고 조건',
+    '26년 8월 이후 생산: 생산월 조건 없음',
     '재구매 고객 추가: +30만(2회차) / +50만(3회차 이상)',
   ])}
   <hr class="dv">
@@ -20229,7 +20324,7 @@ PANELS.commercial = (()=>{
   /* ── ③ 아이오닉5 ── */
   const ioniq5 = `<div class="vpanel" id="vp-commercial-ioniq5" data-g="commercial">
   ${tipBox('아이오닉5 영업용 핵심 전략', [
-    '생산월(최대 100만) + 친환경 타겟(50만) + 충전크레딧(20만) → 최대 <strong>170만원+α</strong>',
+    '생산월(최대 100만) + 충전크레딧(20만) → 최대 <strong>120만원+α</strong>',
     '25년 12월 이전~26년 8월 생산분: 생산월 <strong>100만원</strong> 최우선 소구 (9월 이후 조건 없음)',
     'EV 택시 동반자 플랜 36M <strong>2.7%</strong> 저금리 — 월 납입금 절감 집중 소구',
     '법인택시 EV 묶기 출고: 2대 <strong>150만</strong> / 3대 이상 <strong>200만</strong>(1대당)',
@@ -20237,7 +20332,6 @@ PANELS.commercial = (()=>{
   <hr class="dv">
   ${saleSectionV2([
     ['EV 에브리케어 충전 크레딧','기본 지급 <span class="hlev">20만원</span> 충전크레딧','',20],
-    ['친환경차 택시 타겟','<span class="hlev"><strong>50만원</strong></span><br><small>26년 12월 친환경 개인택시 출고 고객</small>','',50],
     evBirthRadio('ioniq5-comm'),
     rebuyIncRadio('ioniq5-comm','hlev'),
     corpTaxiDiscRadio('ioniq5-comm'),
@@ -20253,7 +20347,7 @@ PANELS.commercial = (()=>{
   /* ── ④ 더 뉴 아이오닉6 ── */
   const ioniq6 = `<div class="vpanel" id="vp-commercial-ioniq6" data-g="commercial">
   ${tipBox('더 뉴 아이오닉6 영업용 핵심 전략', [
-    '생산월(최대 100만) + 친환경 타겟(50만) + 충전크레딧(20만) → 최대 <strong>170만원+α</strong>',
+    '생산월(최대 100만) + 충전크레딧(20만) → 최대 <strong>120만원+α</strong>',
     '25년 12월 이전~26년 8월 생산분: 생산월 <strong>100만원</strong> 최우선 소구 (9월 이후 조건 없음)',
     'EV 택시 동반자 플랜 36M <strong>2.7%</strong> 저금리 — 월 납입금 절감 집중 소구',
     '법인택시 EV 묶기 출고: 2대 <strong>150만</strong> / 3대 이상 <strong>200만</strong>(1대당)',
@@ -20261,7 +20355,6 @@ PANELS.commercial = (()=>{
   <hr class="dv">
   ${saleSectionV2([
     ['EV 에브리케어 충전 크레딧','기본 지급 <span class="hlev">20만원</span> 충전크레딧','',20],
-    ['친환경차 택시 타겟','<span class="hlev"><strong>50만원</strong></span><br><small>26년 12월 친환경 개인택시 출고 고객</small>','',50],
     evBirthRadio('ioniq6-comm'),
     rebuyIncRadio('ioniq6-comm','hlev'),
     corpTaxiDiscRadio('ioniq6-comm'),
@@ -20277,7 +20370,7 @@ PANELS.commercial = (()=>{
   /* ── ⑤ 코나 일렉트릭 ── */
   const konaev = `<div class="vpanel" id="vp-commercial-konaev" data-g="commercial">
   ${tipBox('코나 일렉트릭 영업용 핵심 전략', [
-    '생산월(최대 100만) + 친환경 타겟(50만) + 충전크레딧(20만) → 최대 <strong>170만원+α</strong>',
+    '생산월(최대 100만) + 충전크레딧(20만) → 최대 <strong>120만원+α</strong>',
     '25년 12월 이전~26년 8월 생산분: 생산월 <strong>100만원</strong> 최우선 소구 (9월 이후 조건 없음)',
     'EV 택시 동반자 플랜 36M <strong>2.7%</strong> 저금리 — 월 납입금 절감 집중 소구',
     '법인택시 EV 묶기 출고: 2대 <strong>150만</strong> / 3대 이상 <strong>200만</strong>(1대당)',
@@ -20285,7 +20378,6 @@ PANELS.commercial = (()=>{
   <hr class="dv">
   ${saleSectionV2([
     ['EV 에브리케어 충전 크레딧','기본 지급 <span class="hlev">20만원</span> 충전크레딧','',20],
-    ['친환경차 택시 타겟','<span class="hlev"><strong>50만원</strong></span><br><small>26년 12월 친환경 개인택시 출고 고객</small>','',50],
     evBirthRadio('konaev-comm'),
     rebuyIncRadio('konaev-comm','hlev'),
     corpTaxiDiscRadio('konaev-comm'),
@@ -20323,7 +20415,7 @@ PANELS.commercial = (()=>{
   /* ── ⑦ 스타리아 모빌리티 ── */
   const stariamobility = `<div class="vpanel" id="vp-commercial-stariamobility" data-g="commercial">
   ${tipBox('스타리아 모빌리티 핵심 전략', [
-    '세이브오토(30만) + 재구매 최대(50만) + 증차(60만) → 최대 <strong>140만원</strong>',
+    '세이브오토(30만) + 재구매/증차 중 최대(60만, 택1) → 최대 <strong>90만원</strong>',
     '법인택시 표준할인 병행 → 최대 <strong>100만원</strong> (1군 우호 기준)',
     '생산월·EV 특화 조건 없음 — 기본 조건으로 안정적 운영',
   ])}
@@ -20367,7 +20459,81 @@ PANELS.commercial = (()=>{
   if (evcalcSlot && typeof window.EVCALC_PANEL_HTML === 'string') {
     evcalcSlot.innerHTML = window.EVCALC_PANEL_HTML;
   }
+
+  /* PC(1024px↑)에서만 연속된 .accordion-wrap들을 2단 그리드로 묶음.
+     모바일 레이아웃/로직에는 영향 없음(모바일 폭에서는 실행하지 않음). */
+  if (window.matchMedia && window.matchMedia('(min-width: 1024px)').matches) {
+    groupAccordionsForDesktop(main);
+    syncHeroHeightVar();
+  }
 })();
+
+/* PC에서 사이드바가 .hero 바로 아래부터 시작하도록, .hero의 실제 렌더링 높이를
+   CSS 변수(--hero-h)로 반영한다. 폰트/아이콘 로딩 등으로 높이가 늦게 확정되는
+   경우에 대응해 약간의 지연 후 한 번 더 측정한다(모바일에서는 호출되지 않음). */
+function syncHeroHeightVar() {
+  var hero = document.getElementById('app-hero');
+  if (!hero) return;
+  document.documentElement.style.setProperty('--hero-h', hero.offsetHeight + 'px');
+}
+window.addEventListener('load', function () {
+  if (window.matchMedia && window.matchMedia('(min-width: 1024px)').matches) {
+    setTimeout(syncHeroHeightVar, 150);
+  }
+});
+
+function groupAccordionsForDesktop(root) {
+  /* root 전체에서 .accordion-wrap을 찾아, "실제 부모 엘리먼트"별로 묶는다.
+     중첩 구조(섹션 래퍼 div 안에 아코디언들이 들어있는 경우 포함)에도 대응하기 위해
+     panel.children만 보지 않고, 각 accordion-wrap의 parentElement를 기준으로 처리한다. */
+  var parents = [];
+  root.querySelectorAll('.accordion-wrap').forEach(function(acc) {
+    if (parents.indexOf(acc.parentElement) === -1) parents.push(acc.parentElement);
+  });
+
+  parents.forEach(function(parent) {
+    var children = Array.prototype.slice.call(parent.children);
+    var i = 0;
+    while (i < children.length) {
+      var el = children[i];
+      if (el.classList && el.classList.contains('accordion-wrap') && el.style.display !== 'none') {
+        var group = [el];
+        var j = i + 1;
+        /* 아코디언 사이의 순수 spacer(<div style="height:...">, 다른 내용 없음)는
+           그룹에 포함하되 화면에는 숨기고(CSS), 다음 accordion-wrap까지 계속 묶는다.
+           display:none인 비활성 아코디언을 만나면 건너뛰고 계속 탐색한다. */
+        while (j < children.length) {
+          var next = children[j];
+          if (next.classList && next.classList.contains('accordion-wrap')) {
+            if (next.style.display === 'none') { j++; continue; }
+            group.push(next);
+            j++;
+          } else if (
+            next.tagName === 'DIV' &&
+            next.children.length === 0 &&
+            next.textContent.trim() === '' &&
+            /height\s*:/.test(next.getAttribute('style') || '')
+          ) {
+            next.classList.add('acc-grid-spacer');
+            group.push(next);
+            j++;
+          } else {
+            break;
+          }
+        }
+        if (group.length > 1) {
+          var wrap = document.createElement('div');
+          wrap.className = 'acc-grid';
+          group[0].parentNode.insertBefore(wrap, group[0]);
+          group.forEach(function(g) { wrap.appendChild(g); });
+        }
+        i = j;
+      } else {
+        i++;
+      }
+    }
+  });
+}
 
 
 /* ── 요약표 2행 헤더 top 값 동적 계산 (레거시 — 플로팅 헤더 사용 시 불필요하나 유지) ── */
@@ -20819,9 +20985,9 @@ if ('serviceWorker' in navigator) {
       ]
     },
     {
-      title: '<span style="color:var(--accent-warn);">더드림쿠폰 전차종 50만원 통일 / 12월 서프라이즈 타겟</span>',
+      title: '<span style="color:var(--accent-warn);">더드림쿠폰 50만원 상향 / 12월 서프라이즈 타겟</span>',
       desc:  [
-        '트레이드인 더드림쿠폰이 전차종 50만원으로 상향 통일',
+        '트레이드인 더드림쿠폰이 대상차종 50만원으로 상향 통일',
         '12월 서프라이즈 타겟(10만원 D/C) 신규 운영'
       ]
     },
